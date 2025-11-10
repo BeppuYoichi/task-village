@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>完了タスク</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/milligram@1.4.1/dist/milligram.min.css">
+  <style>
+    body { background:#f8fff5; margin:2em; color:#333; }
+    h1 { text-align:center; color:#7a5; }
+  </style>
+</head>
+<body>
+  <h1>✅ 完了タスク</h1>
+  <p><a href="index.html">← 戻る（タスクへ）</a></p>
+
+  <ul id="doneList"></ul>
+
+  <button onclick="clearDone()" class="button button-outline">完了タスクを全削除</button>
+
+ <script>
+  const tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+  const ul = document.getElementById("doneList");
+
+  const dones = tasks.filter(t => t.done);
+  if (dones.length === 0) {
+    ul.innerHTML = "<li>（完了タスクはまだありません）</li>";
+  } else {
+    dones.forEach(t => {
+      const li = document.createElement("li");
+      li.innerHTML = `${escapeHtml(t.title)} ✅<br>
+        <small>作成: ${fmt(t.createdAt)} ／ 完了: ${fmt(t.completedAt)}</small>`;
+      ul.appendChild(li);
+    });
+  }
+
+  function fmt(ts) {
+    if (!ts) return "—";
+    const d = new Date(ts);
+    const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function escapeHtml(s="") {
+    return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function clearDone() {
+    const remain = tasks.filter(t => !t.done);
+    localStorage.setItem("tasks", JSON.stringify(remain));
+    location.reload();
+  }
+</script></body>
+</html>
